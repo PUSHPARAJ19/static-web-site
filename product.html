@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mind Graph</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/global.css" />
+  
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            fetch("/navbar.html")
+                .then((res) => res.text())
+                .then((data) => {
+                    document.getElementById("navbar").innerHTML = data;
+                    lucide.createIcons(); // Initialize icons after insertion
+                    const currentPath = window.location.pathname;
+
+                    const toggle = document.getElementById('dark-mode-toggle');
+                    if (toggle) {
+                        // Use change event on the checkbox
+                        toggle.addEventListener('change', () => {
+                            if (toggle.checked) {
+                                document.documentElement.classList.add('dark');
+                                localStorage.setItem('theme', 'dark');
+                            } else {
+                                document.documentElement.classList.remove('dark');
+                                localStorage.setItem('theme', 'light');
+                            }
+                            updateThemeImages();
+                        });
+
+                        // Set initial checkbox state based on localStorage
+                        if (localStorage.getItem('theme') === 'dark') {
+                            toggle.checked = true;
+                            document.documentElement.classList.add('dark');
+                            updateThemeImages(); // <-- ADD THIS LINE
+                        } else {
+                            updateThemeImages(); // also handle light mode on first load
+                        }
+                    }
+                    // updateArrowImages();
+                    function updateThemeImages() {
+                        const isDark = document.documentElement.classList.contains("dark");
+
+                        document.querySelectorAll(".theme-image").forEach(img => {
+                            const newSrc = isDark ? img.dataset.dark : img.dataset.light;
+                            img.src = newSrc;
+                        });
+                    }
+
+
+                    // Highlight desktop links
+                    document.querySelectorAll("#navbar nav a").forEach((link) => {
+                        const linkPath = new URL(link.href).pathname;
+                        if (currentPath === linkPath) {
+                            link.classList.add("font-bold");
+                            link.classList.remove("text-[#7E7E7E]");
+                            link.classList.add("text-[#687DA9]");
+                        }
+                    });
+
+                    // Highlight mobile links
+                    document.querySelectorAll("#mobile-menu nav a").forEach((link) => {
+                        const linkPath = new URL(link.href).pathname;
+                        if (currentPath === linkPath) {
+                            link.classList.add("font-bold");
+                            link.classList.remove("text-[#7E7E7E]");
+                            link.classList.add("text-[#687DA9]");
+                        }
+                    });
+
+
+                    // ✅ MOVE THIS LOGIC HERE so it runs after navbar is injected
+                    const mobileMenuButton = document.getElementById("mobile-menu-button");
+                    const closeMenuButton = document.getElementById("close-menu-button");
+                    const mobileMenu = document.getElementById("mobile-menu");
+
+                    if (!mobileMenuButton || !mobileMenu) {
+                        console.error("Mobile menu button or menu is missing.");
+                        return;
+                    }
+
+                    mobileMenuButton.addEventListener("click", function () {
+                        console.log("Mobile menu button clicked");
+                        mobileMenu.classList.toggle("hidden");
+                        mobileMenu.classList.toggle("flex");
+                        document.body.classList.toggle("overflow-hidden");
+                    });
+
+                    closeMenuButton.addEventListener("click", function () {
+                        mobileMenu.classList.add("hidden");
+                        mobileMenu.classList.remove("flex");
+                        document.body.classList.remove("overflow-hidden");
+                    });
+
+                    const mobileDropdownToggles = document.querySelectorAll(
+                        ".mobile-dropdown-toggle"
+                    );
+
+                    mobileDropdownToggles.forEach((toggle) => {
+                        toggle.addEventListener("click", function () {
+                            const content = this.nextElementSibling;
+                            const icon = this.querySelector('[data-lucide="chevron-down"]');
+
+                            content.classList.toggle("hidden");
+                            icon.style.transform = content.classList.contains("hidden")
+                                ? "rotate(0deg)"
+                                : "rotate(180deg)";
+                        });
+                    });
+                });
+        });
+    </script>
+
+    <style>
+        .testimonial-slide {
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        .testimonial-slide:not(.active) {
+            display: none;
+            opacity: 0;
+        }
+
+        .testimonial-slide.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        /* Make images square on mobile */
+        @media (max-width: 768px) {
+            .square-on-mobile {
+                position: relative;
+                width: 100%;
+                padding-bottom: 100%;
+                /* Creates a square */
+                overflow: hidden;
+            }
+
+            .square-on-mobile img {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+        }
+    </style>
+</head>
+
+<body class="dark:bg-black">
+
+    <div id="navbar"></div>
+
+
+    <!-- Hero Banner -->
+    <div class="w-full">
+        <div class="relative h-[180px] md:h-[280px] w-full">
+            <img src="assets/background.png" alt="Hero Background"
+                class="absolute inset-0 w-full h-full object-cover" />
+
+            <div class="absolute inset-0 bg-black bg-opacity-10"></div>
+
+            <div class="relative z-10 flex justify-center items-center h-full">
+                <h1 class="text-white text-3xl md:text-5xl font-semibold text-center">Products</h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empowering Section-->
+    <div class="py-[30px]  md:py-[100px] dark:bg-[#000000] transition-all duration-500 ease-in ">
+        <p class="text-[#687da9] dark:text-white text-4xl md:text-5xl text-center font-extrabold">
+            Empowering Innovation with AI-Driven Solutions
+        </p>
+        <p
+            class="text-[#666666] dark:text-white   text-base text-center tracking-[0.08px] leading-5 mt-[20px] mx-[20px] md:-[100px]  lg:mx-[290px]">
+            At Mindgraph, we build intelligent platforms that empower organizations to make smarter decisions, automate
+            operations, and unlock data-driven insights. Explore our product suite built to transform diverse
+            domains—from
+            customer experience to IT operations, healthcare, ESG compliance, and document management.
+        </p>
+    </div>
+
+    <!-- CustomerDLens Product Section-->
+    <section class="bg-white dark:bg-black py-20 overflow-x-hidden transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row gap-16 items-start">
+            <!-- Left: Image with Box -->
+            <div class="w-full lg:w-1/2 flex justify-center relative  hidden lg:block">
+                <!-- Blue Panel -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[400px] bg-[#f3f7ff] dark:bg-[#3F3F3F] rounded-lg z-0 top-[30px] hidden md:block">
+                </div>
+                <!-- Image -->
+                <img src="assets/customerDlenAI.png" alt="CyberAI Dashboard"
+                    class="w-full max-w-[600px] relative z-10 top-[-20px]" />
+            </div>
+
+            <!-- Right: Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">
+                    CustomerDLens.ai</h3>
+                <h4 class="text-xl text-[#1783f7] dark:text-white dark:text-white mb-4 text-center md:text-left">
+                    Transforming Data into Decisions</h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    Unlock a 360° customer view with our AI-powered data platform. From ingestion to advanced analytics,
+                    CustomerDLens.ai turns complex data into business intelligence.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative  block lg:hidden">
+                    <!-- Blue Panel -->
+                    <div
+                        class="absolute w-full max-w-[600px] h-[400px] bg-[#f3f7ff] rounded-lg z-0 top-[30px] hidden lg:block">
+                    </div>
+                    <!-- Image -->
+                    <img src="assets/customerDlenAI.png" alt="CyberAI Dashboard"
+                        class="w-full max-w-[600px] relative z-10 top-[-20px]" />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-1 text-[#666666] dark:text-white  text-base">
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                                class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        No-code data ingestion from diverse sources (APIs, Databricks, files, etc.)
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Real-time pipeline monitoring with cleansing & validation
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        360° customer view via unified Customer Data Fabric
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Dynamic segmentation using Slice & Dice Algorithm
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        AI-powered recommendations through GEN-AI
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Anomaly detection and historical tracking via Data Quality Dashboard
+                    </li>
+                </ul>
+                <div class="flex md:block justify-center">
+                    <a href="customerDlens.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] 
+                        bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!--Opti Sass Section-->
+    <section class="bg-[#F7FBFF] dark:bg-[#181818] py-20 overflow-x-hidden transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row items-center gap-16">
+            <!-- Left Text Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">
+                    OptiSaas.AI</h3>
+                <h4 class="text-xl text-[#1783f7] dark:text-white mb-4 text-center md:text-left">The Future of SaaS &
+                    Cloud Management
+                </h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    Gain complete control over your SaaS ecosystem with OptiSaas.AI designed to reduce costs, prevent
+                    shadow IT, and align SaaS investments with business goals.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <!-- Background box -->
+                    <div
+                        class="absolute w-full max-w-[700px] h-[340px] bg-white rounded-lg z-0 top-[40px] hidden lg:block">
+                    </div>
+                    <!-- Image -->
+                    <img src="assets/optiSaas.png" alt="SaaS Beam Dashboard"
+                        class="w-full max-w-[500px] relative z-10 top-[-20px] " />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-2 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Unified dashboard for SaaS and cloud spend visibility
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        AI-driven SaaS Advisor for usage optimization
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Multicloud monitoring with budget threshold alerts
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Centralized SaaS marketplace with reviews and insights
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Automated contract lifecycle and renewal tracking
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Portfolio management across departments and teams
+                    </li>
+                </ul>
+                <div class="flex md:block justify-center">
+
+                    <a href="optiSaas.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+
+            <!-- Right Image Card with Box -->
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <!-- Background box -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[340px] bg-white dark:bg-[#3F3F3F] rounded-lg z-0 top-[40px] right-[20px] hidden md:block">
+                </div>
+                <!-- Image -->
+                <img src="assets/optiSaas.png" alt="SaaS Beam Dashboard"
+                    class="w-full max-w-[500px] relative z-10 top-[-20px]" />
+            </div>
+        </div>
+    </section>
+
+    <!-- SmartSustain AI Section-->
+    <section class="bg-white dark:bg-black py-20 overflow-x-hidden transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row gap-16 items-start">
+            <!-- Left: Image with Box -->
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <!-- Blue Panel -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[400px] bg-[#f3f7ff] dark:bg-[#3F3F3F] rounded-lg z-0 top-[30px] hidden lg:block">
+                </div>
+                <!-- Image -->
+                <img src="assets/smartsustainImage.png" alt="CyberAI Dashboard"
+                    class="w-full max-w-[600px] relative z-10 top-[-100px]" />
+            </div>
+
+            <!-- Right: Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">
+                    SmartSustain.AI</h3>
+                <h4 class="text-xl text-[#1783f7] dark:text-white mb-4 text-center md:text-left">Data-Driven
+                    Sustainability for
+                    Future-Ready Organizations</h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    Streamline ESG reporting with a fully customizable platform that supports compliance with global
+                    standards like GRI and ISSB.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <!-- Blue Panel -->
+                    <div
+                        class="absolute w-full max-w-[600px] h-[400px] bg-[#f3f7ff] rounded-lg z-0 top-[30px] hidden lg:block">
+                    </div>
+                    <!-- Image -->
+                    <img src="assets/smartsustainImage.png" alt="CyberAI Dashboard"
+                        class="w-full max-w-[600px] relative z-10 top-[-50px]" />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-1 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        ESG modules: Environmental, Social, Governance, and Compliance
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Scope 1, 2, and 3 emissions tracking with supplier inputs
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Bulk data upload for efficient reporting
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        ESG Maturity Assessment and Peer Benchmarking
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        ISSB & GRI gap assessments for standard compliance
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                            data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"
+                            class="w-4 h-4 text-[#1783f7] dark:text-white" />
+                        Role-based access for decentralized data collection and review
+                    </li>
+                </ul>
+                <div class="flex md:block justify-center">
+
+                    <a href="smartSustain.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Patient360 AI Section-->
+    <section class="bg-[#F7FBFF] dark:bg-[#181818] py-20 transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row items-center gap-16">
+
+            <!-- Left Text Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">
+                    Patient360.ai</h3>
+                <h4 class="text-xl  text-[#1783f7] dark:text-white mb-4 text-center md:text-left">Revolutionizing
+                    Healthcare with a
+                    Comprehensive Data
+                    Platform</h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    A healthcare-specific CDP offering seamless doctor-patient engagement, appointment scheduling, and
+                    real-time data-driven decisions.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <!-- Background box -->
+                    <div
+                        class="absolute w-full max-w-[600px] h-[420px] bg-white rounded-lg z-0 top-[40px] hidden lg:block">
+                    </div>
+                    <!-- Image -->
+                    <!-- Dashboard Image -->
+                    <img src="assets/patient360Image.png" alt="SaaS Beam Dashboard"
+                        class="w-[560px]  relative top-[-60px]" />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-2 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Appointment scheduling with automated SMS/Email reminders
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Secure doctor-patient messaging with chatbot and video consults
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Real-time health tracking and patient risk scoring
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Multi-channel alerts for critical test results and prescriptions
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Unified patient profiles with EMR/EHR integration
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        HIPAA-compliant data encryption and role-based access
+                    </li>
+                </ul>
+                <div class="flex md:block justify-center">
+
+                    <a href="customerDlens.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+
+            <!-- Right Image Card with Sidebar -->
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <!-- Background box -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[420px] bg-white dark:bg-[#3F3F3F] rounded-lg z-0 top-[40px] hidden md:block">
+                </div>
+                <!-- Image -->
+                <!-- Dashboard Image -->
+                <img src="assets/patient360Image.png" alt="SaaS Beam Dashboard"
+                    class="w-[560px]  relative top-[-100px]" />
+            </div>
+
+        </div>
+    </section>
+
+    <!-- AutoDocx AI Section-->
+    <!-- <section class="bg-white py-20">
+        <div class="max-w-7xl mx-auto px-6    lg:px-12 flex flex-col lg:flex-row gap-16 items-start">
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <div
+                    class="absolute w-full max-w-[600px] h-[420px] bg-[#f3f7ff] rounded-lg z-0 top-[30px] hidden md:block">
+                </div>
+                <img src="assets/autoDocxImage.png" alt="CyberAI Dashboard" class="w-[600px] relative top-[-100px]" />
+            </div>
+
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">AutoDocX.AI</h3>
+                <h4 class="text-xl text-[#1783f7] dark:text-white mb-4 text-center md:text-left">Unlock Your Document’s Full Potential
+                    with AI
+                    Organizations</h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    Reimagine document handling with AutoDocX.AI—an AI-powered platform for organizing, searching, and
+                    securing documents.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <div
+                        class="absolute w-full max-w-[600px] h-[420px] bg-[#f3f7ff] rounded-lg z-0 top-[40px] hidden lg:block">
+                    </div>
+
+                    <img src="assets/autoDocxImage.png" alt="CyberAI Dashboard"
+                        class="w-[600px] relative top-[-49px]" />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-1 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2 ">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                    data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"></span>
+                        Smart tagging and categorization of documents using AI
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                    data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"></span>
+                        Fast document search with context-aware results
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                    data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"></span>
+                        Supports multiple formats: PDFs, Word, Excel, etc.
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                    data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"></span>
+                        Session-based team collaboration with shared IDs
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg" data-light="assets/arrow.svg"
+                                    data-dark="assets/updated/crossArrowWhite.svg" class="theme-image"></span>
+                        Encrypted storage ensuring document privacy and compliance
+                    </li>
+
+                </ul>
+                <div class="flex md:block justify-center">
+
+                    <a href="autodox.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] [background:linear-gradient(141deg,#8B8B8B_0%,#1783F7_100%)]
+       hover:[background:linear-gradient(141deg,#787878_0%,#0653A7_100%)]">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                    data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+        </div>
+    </section> -->
+
+    <!-- OpsBeat Section-->
+    <section class="bg-white dark:bg-black py-20 transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6    lg:px-12 flex flex-col lg:flex-row gap-16 items-start">
+
+            <!-- Left: Blue Sidebar Panel with Floating Image -->
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <!-- Box behind the image -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[420px] bg-[#f3f7ff] dark:bg-[#3F3F3F] rounded-lg z-0 top-[30px] hidden md:block">
+                </div>
+                <!-- Image (Dashboard) -->
+                <img src="assets/opsBeatImage.png" alt="CyberAI Dashboard" class="w-[600px] relative top-[-50px]" />
+            </div>
+
+            <!-- Right: Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2 text-center md:text-left">OpsBeat
+                </h3>
+                <h4 class="text-xl  text-[#1783f7] dark:text-white mb-4 text-center md:text-left">Revolutionizing IT
+                    Operations
+                    Management
+                </h4>
+                <p class="text-[#666666] dark:text-white mb-8 text-center md:text-left">
+                    A powerful AI-driven IT service management tool designed to streamline workflows and enhance system
+                    performance.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <!-- Box behind the image -->
+                    <div
+                        class="absolute w-full max-w-[600px] h-[420px] bg-[#f3f7ff] rounded-lg z-0 top-[30px] hidden lg:block">
+                    </div>
+                    <!-- Image (Dashboard) -->
+                    <img src="assets/opsBeatImage.png" alt="CyberAI Dashboard"
+                        class="w-[600px] relative top-[-29px]  md:top-[-50px]" />
+                </div>
+
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-1 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2 ">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Low-code/no-code workflow builder
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Centralized dashboard for IT service insights
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Multichannel support via WhatsApp, SMS, Email
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Aggregate APIs for cross-system metric calculation
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        AI-powered sentiment analysis and predictive alerts
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Extensible workflow engine for custom automation
+                    </li>
+
+                </ul>
+                <div class="flex md:block justify-center">
+                    <a href="opsbeat.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MathOps Section-->
+    <section class="bg-[#F7FBFF] dark:bg-[#181818] py-20 transition-all duration-500 ease-in">
+        <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col lg:flex-row items-center gap-16">
+
+            <!-- Left Text Content -->
+            <div class="w-full lg:w-1/2">
+                <h3 class="text-3xl font-semibold text-[#687DA9] dark:text-white mb-2">MathOps</h3>
+                <h4 class="text-xl  text-[#1783f7] dark:text-white mb-4">Empowering IT Operations with AI-Driven
+                    Analytics
+                </h4>
+                <p class="text-[#666666] dark:text-white mb-8">
+                    Move from reactive to proactive IT management with real-time monitoring, predictive insights, and
+                    unified dashboards.
+                </p>
+                <div class="w-full lg:w-1/2 flex justify-center relative block lg:hidden">
+                    <!-- Background box -->
+                    <div
+                        class="absolute w-full max-w-[600px] h-[360px] bg-white rounded-lg z-0 top-[40px] hidden lg:block">
+                    </div>
+                    <!-- Image -->
+                    <!-- Dashboard Image -->
+                    <img src="assets/mathopsImage.png" alt="SaaS Beam Dashboard"
+                        class="w-[560px]  relative top-[-49px] lg:top-[-180px]" />
+                </div>
+                <h5 class="text-lg font-semibold text-[#687DA9] dark:text-white mb-4">Key Capabilities</h5>
+                <ul class="space-y-2 text-[#666666] dark:text-white text-base">
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Real-time infrastructure and app performance monitoring
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Predictive analytics for anomaly detection and root cause
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Customizable dashboards with 360° entity views
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Automated ticket generation and multichannel alerts
+                    </li>
+                    <li class="flex items-center gap-2">
+                        <span class="text-[#1783f7] dark:text-white text-xl"><img src="assets/arrow.svg"
+                                data-light="assets/arrow.svg" data-dark="assets/updated/crossArrowWhite.svg"
+                                class="theme-image"></span>
+                        Seamless integration with ticketing and notification tools
+                    </li>
+
+                </ul>
+                <div class="flex md:block justify-center">
+
+                    <a href="mathops.html">
+                        <button class=" text-white font-semibold py-2 px-6 rounded-full flex items-center mt-[20px] bg-gradient-to-r from-[#8B8B8B] to-[#1783F7]
+             hover:from-[#787878] hover:to-[#0653A7]
+             text-white
+             dark:from-white dark:to-white
+             dark:hover:from-gray-200 dark:hover:to-gray-400
+             dark:text-black">
+                            Read More <img src="assets/getInArrow.svg" class="pl-2 theme-image" id="readMoreArrow"
+                                data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"></img>
+                        </button></a>
+                </div>
+            </div>
+
+            <!-- Right Image Card with Sidebar -->
+            <div class="w-full lg:w-1/2 flex justify-center relative hidden lg:block">
+                <!-- Background box -->
+                <div
+                    class="absolute w-full max-w-[600px] h-[360px] bg-white dark:bg-[#3F3F3F] rounded-lg z-0 top-[40px] hidden md:block">
+                </div>
+                <!-- Image -->
+                <!-- Dashboard Image -->
+                <img src="assets/mathopsImage.png" alt="SaaS Beam Dashboard" class="w-[560px]  relative top-[-120px]" />
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Review Section -->
+    <section
+        class="flex justify-center py-12 px-4 bg-white pt-[150px] md:px-[130px] hidden transition-all duration-500 ease-in">
+        <div
+            class="relative rounded-tl-[40px] bg-gradient-to-br from-[#E8F5FF] via-[#FBFFFA] via-30% to-[#D3ECFF] shadow-md p-6 md:p-10 flex flex-col ">
+
+            <!-- Floating quote symbol -->
+            <div class="absolute -top-8 left-4 text-6xl text-[#9beef1] select-none">
+                <img src="assets/Shape.svg" alt="Quote Symbol">
+            </div>
+
+            <!-- Logo top-right -->
+            <div
+                class="absolute top-[-40px] right-4 md:w-[190px] md:h-[190px] w-[90px] h-[90px] bg-white shadow-md flex items-center justify-center">
+                <img src="assets/kpmg.png" alt="KPMG Logo" class="h-[30px] object-contain" />
+            </div>
+
+            <!-- Testimonial Text -->
+            <div class="flex-1">
+                <p class="text-[#919CA2] mb-6 mt-[40px] md:mt-0 pr-0  md:pr-[100px]  lg:pr-[400px] ">
+                    Using adboom is fantastic. Build momentum by engaging your followers, building relationships,
+                    and engaging with your target audience on all the social media channels.
+                </p>
+                <div>
+                    <p class="font-semibold text-[#1A2129]">Jean Woodruff</p>
+                    <p class="text-sm text-[#919CA2]">Lorem Ipsum.co</p>
+                </div>
+            </div>
+
+            <!-- Arrows at bottom center -->
+            <div class="flex justify-center gap-4 mt-8">
+                <button class="hover:text-[#1783f7] dark:text-white transition">
+                    <img src="assets/arrowL.svg" alt="Previous">
+                </button>
+                <button class="hover:text-[#1783f7] dark:text-white transition">
+                    <img src="assets/arrowR.svg" alt="Next">
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <div id="footer"></div>
+    <script>
+        // Load footer dynamically
+        fetch("footer.html")
+            .then(res => res.text())
+            .then(data => {
+                const footerContainer = document.getElementById("footer");
+                footerContainer.innerHTML = data;
+
+                // After footer is added, initialize footer animations
+                initFooterAnimations();
+            })
+            .catch(err => console.error("Error loading footer:", err));
+
+        function initFooterAnimations() {
+            const footerObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+                        setTimeout(() => {
+                            entry.target.classList.remove('opacity-0', 'translate-y-10');
+                            entry.target.classList.add('opacity-100', 'translate-y-0');
+                        }, delay);
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            const footerElements = document.querySelectorAll('#footer [data-delay]');
+            footerElements.forEach(el => footerObserver.observe(el));
+            // Zoom-in animation for social icons
+            const socialIcons = document.querySelectorAll('#footer img'); // target your social icons
+            socialIcons.forEach(icon => {
+                icon.classList.add('scale-0', 'transition-transform', 'duration-700', 'ease-out');
+            });
+
+            const iconObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('scale-0');
+                        entry.target.classList.add('scale-100');
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            socialIcons.forEach(icon => iconObserver.observe(icon));
+        }
+
+    </script>
+
+    <!-- Tailwind overrides -->
+    <style>
+        .opacity-100 {
+            opacity: 1;
+        }
+
+        .translate-y-0 {
+            transform: translateY(0);
+        }
+
+        .scale-0 {
+            transform: scale(0);
+        }
+
+        .scale-100 {
+            transform: scale(1);
+        }
+    </style>
+
+</body>
+
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8" />
+  <link rel="stylesheet" href="global.css" />
+  <link rel="stylesheet" href="css/opsBeat.css" />
+  <!-- <link rel="stylesheet" href="styleguide.css" /> -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/global.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      fetch("/navbar.html")
+        .then((res) => res.text())
+        .then((data) => {
+          document.getElementById("navbar").innerHTML = data;
+          lucide.createIcons(); // Initialize icons after insertion
+          const currentPath = window.location.pathname;
+
+          const toggle = document.getElementById('dark-mode-toggle');
+          if (toggle) {
+            // Use change event on the checkbox
+            toggle.addEventListener('change', () => {
+              if (toggle.checked) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+              } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+              }
+              updateThemeImages();
+            });
+
+            // Set initial checkbox state based on localStorage
+            if (localStorage.getItem('theme') === 'dark') {
+              toggle.checked = true;
+              document.documentElement.classList.add('dark');
+              updateThemeImages(); // <-- ADD THIS LINE
+            } else {
+              updateThemeImages(); // also handle light mode on first load
+            }
+          }
+          // updateArrowImages();
+          function updateThemeImages() {
+            const isDark = document.documentElement.classList.contains("dark");
+
+            document.querySelectorAll(".theme-image").forEach(img => {
+              const newSrc = isDark ? img.dataset.dark : img.dataset.light;
+              img.src = newSrc;
+            });
+          }
+
+
+          // Highlight desktop links
+          document.querySelectorAll("#navbar nav a").forEach((link) => {
+            const linkPath = new URL(link.href).pathname;
+            if (currentPath === linkPath) {
+              link.classList.add("font-bold");
+              link.classList.remove("text-[#7E7E7E]");
+              link.classList.add("text-[#687DA9] dark:text-white dark:text-white dark:text-white dark:text-white dark:text-white  dark:text-white");
+            }
+          });
+
+          // Highlight mobile links
+          document.querySelectorAll("#mobile-menu nav a").forEach((link) => {
+            const linkPath = new URL(link.href).pathname;
+            if (currentPath === linkPath) {
+              link.classList.add("font-bold");
+              link.classList.remove("text-[#7E7E7E]");
+              link.classList.add("text-[#687DA9] dark:text-white dark:text-white dark:text-white dark:text-white dark:text-white  dark:text-white");
+            }
+          });
+
+
+          // ✅ MOVE THIS LOGIC HERE so it runs after navbar is injected
+          const mobileMenuButton = document.getElementById("mobile-menu-button");
+          const closeMenuButton = document.getElementById("close-menu-button");
+          const mobileMenu = document.getElementById("mobile-menu");
+
+          if (!mobileMenuButton || !mobileMenu) {
+            console.error("Mobile menu button or menu is missing.");
+            return;
+          }
+
+          mobileMenuButton.addEventListener("click", function () {
+            console.log("Mobile menu button clicked");
+            mobileMenu.classList.toggle("hidden");
+            mobileMenu.classList.toggle("flex");
+            document.body.classList.toggle("overflow-hidden");
+          });
+
+          closeMenuButton.addEventListener("click", function () {
+            mobileMenu.classList.add("hidden");
+            mobileMenu.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+          });
+
+          const mobileDropdownToggles = document.querySelectorAll(
+            ".mobile-dropdown-toggle"
+          );
+
+          mobileDropdownToggles.forEach((toggle) => {
+            toggle.addEventListener("click", function () {
+              const content = this.nextElementSibling;
+              const icon = this.querySelector('[data-lucide="chevron-down"]');
+
+              content.classList.toggle("hidden");
+              icon.style.transform = content.classList.contains("hidden")
+                ? "rotate(0deg)"
+                : "rotate(180deg)";
+            });
+          });
+        });
+    });
+  </script>
+
+
+  <style>
+    .testimonial-slide {
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .testimonial-slide:not(.active) {
+      display: none;
+      opacity: 0;
+    }
+
+    .testimonial-slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Make images square on mobile */
+    @media (max-width: 768px) {
+      .square-on-mobile {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%;
+        /* Creates a square */
+        overflow: hidden;
+      }
+
+      .square-on-mobile img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="navbar"></div>
+
+  <section class="overview dark:bg-black transition-all duration-500 ease-in">
+    <div class="description">
+      <div class="logo-opti">
+        <p class="font-semibold text-[32.76px]
+         text-transparent
+         bg-gradient-to-b from-[#0C1733] to-[#244599]
+         bg-clip-text
+         md:[-webkit-background-clip:text] md:[-webkit-text-fill-color:transparent]
+         dark:text-white
+         dark:bg-none
+         dark:bg-clip-auto
+         dark:[-webkit-background-clip:auto]
+         dark:[-webkit-text-fill-color:initial]">
+          OpsBeat
+        </p>
+
+
+      </div>
+
+      <p style="font-weight: 400;font-size: 40px; line-height: 1.2; padding-top: 20px; padding-bottom:20px;"
+        class="text-white md:text-[#1783F7] dark:text-white">AI-Powered
+        IT Service Management Platform</p>
+      <p class="text-white md:text-[#667085] dark:text-white">Revolutionize your IT operations with smart automation,
+        real-time
+        visibility, and
+        seamless integrations. OpsBeat brings speed, simplicity, and scale to modern service management.</p>
+      <button class="mt-6  w-[240px] text-white dark:text-black font-semibold py-3 px-8 rounded-full flex items-center 
+                bg-[linear-gradient(141deg,rgba(139,139,139,1)_0%,rgba(23,131,247,1)_100%)]
+                hover:bg-[linear-gradient(141deg,#787878_0%,#0653A7_100%)] 
+                dark:bg-none dark:bg-white  
+                dark:bg-gradient-to-r dark:from-white dark:to-gray-100
+         dark:text-black dark:hover:from-gray-200 dark:hover:to-gray-400">
+        Talk to Our Experts
+        <img src="assets/getInArrow.svg" data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"
+          alt="Arrow" class="ml-2  h-3 theme-image">
+      </button>
+    </div>
+    <div class="bannerImage">
+      <img src="assets/opsbeat/header.png" alt="optiSaas">
+    </div>
+  </section>
+
+  <div class="section-between lg:flex flex-row dark:bg-[#181818] transition-all duration-500 ease-in">
+    <div>
+      <p style=" font-weight: 600; font-size: 32px; padding-bottom: 30px;" class="text-[#1783F7] dark:text-white">What
+        is OpsBeat?</p>
+      <p style="font-weight: 400; font-size: 43px; line-height: 1.2; padding-bottom: 20px;"
+        class="text-[#687DA9] dark:text-white">
+        Designed for Responsible
+        <br> Growth
+      </p>
+      <p style="font-size: 16px; font-weight: 400; line-height: 150%; "
+        class=" md:w-[768px] md:h-[72px] pr-[10px] md:pr-0  text-[#666666] dark:text-white">
+        OpsBeat is more than an ITSM tool—it's a powerful platform built to streamline IT workflows, drive operational
+        efficiency, and provide deep insight into service performance. With low-code customization, robust automation,
+        and built-in AI, OpsBeat transforms how your teams manage IT services.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;">
+      <p style="font-weight: 400;font-size: 43px;   padding-bottom: 20px;"
+        class="mt-[30px] md:mt-0  text-[#687DA9] dark:text-white">Why
+        Choose OpsBeat? </p>
+      <ul
+        style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  list-style: disc; margin-left: 30px;"
+        class="text-[#666666] dark:text-white">
+        <li> AI-Powered ITSM with advanced automation and insights </li>
+        <li>Low-code tools for easy, flexible workflow customization</li>
+        <li>Enterprise-grade platform extensibility</li>
+        <li>Better performance visibility with advanced dashboards</li>
+        <li>Designed for scale, speed, and simplicity</li>
+        <li>A smarter alternative to traditional platforms like Freshdesk</li>
+      </ul>
+    </div>
+  </div>
+
+  <section class="section-2 bg-[#F6FAFF] dark:bg-[#000000] transition-all duration-500 ease-in">
+    <p style=" font-weight: 600; font-size: 26px; padding-bottom: 30px;" class="text-[#1783F7] dark:text-white">Key
+      Features</p>
+    <p style="font-weight: 400; font-size: 43px; text-align: center; line-height: 1.2; padding-bottom: 20px;"
+      class="px-[30px] md:px-0 text-[#687DA9] dark:text-white">Where
+      Efficiency Meets <br> Intelligence</p>
+  </section>
+
+  <section class="section-3 bg-[#F6FAFF] dark:bg-[#000000] transition-all duration-500 ease-in">
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start; "
+      class="pl-[20px] md:pl-[40px]">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">Low
+        Code/No Code Application
+      </p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Design, customize, and deploy workflows without writing a single line of code.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;"
+      class="pl-[20px] md:pl-[40px]">
+      <p style="font-weight: 600;font-size: 32px; padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">Robust
+        Workflow Engine </p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Automate tasks and standardize processes for improved speed and accuracy.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;"
+      class="pl-[20px] md:pl-[40px]">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">
+        Customizable Dashboards</p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Get a 360° real-time view of tickets, performance metrics, and operational KPIs.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;"
+      class="pl-[20px] md:pl-[40px]">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">
+        Multichannel Support</p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Deliver consistent service through Email, Chat, SMS, and more—anytime, anywhere.</p>
+    </div>
+  </section>
+
+  <section class="section-2 dark:bg-[#181818] transition-all duration-500 ease-in">
+    <p style=" font-size: 43px; text-align: center; line-height: 1.2; padding-bottom: 20px;"
+      class="px-[50px] md:px-0 text-[#687DA9] dark:text-white font-bold">Smart
+      Capabilities That Set <br> OpsBeat Apart</p>
+  </section>
+
+  <section class="section-3 dark:bg-[#181818] transition-all duration-500 ease-in">
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start; "
+      class="pl-[20px] md:pl-[40px] pr-[10px] md:pr-0">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">
+        Aggregations APIs</p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Go beyond basic metrics. OpsBeat’s advanced APIs enable real-time aggregation of tickets, analytics, and system
+        data—offering richer operational insights than competitors like Freshdesk.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;"
+      class="pl-[20px] md:pl-[40px] pr-[10px] md:pr-0">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">
+        Platform Extensibility </p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Unlike traditional ITSM platforms, OpsBeat empowers you to build full-scale custom applications—tailored to your
+        exact IT requirements.</p>
+    </div>
+    <div style="display: flex; flex-direction: column; justify-content: center; align-items: start;"
+      class="pl-[20px] md:pl-[40px] pr-[10px] md:pr-0">
+      <p style="font-weight: 600;font-size: 32px;   padding-bottom: 20px;" class="text-[#687DA9] dark:text-white">
+        Built-In AI Features</p>
+      <p style="font-weight: 400;font-size: 16px;line-height: 25.89px;letter-spacing: 0%;  padding-bottom: 20px;"
+        class="text-[#667085] dark:text-white">
+        Leverage intelligent automation, predictive analytics, and sentiment analysis to optimize performance,
+        anticipate issues, and enhance service delivery.</p>
+    </div>
+  </section>
+
+
+
+  <!-- Review Section -->
+  <section class="flex justify-center py-12 px-4 bg-white pt-[150px] md:px-[130px] hidden">
+    <div
+      class="relative rounded-tl-[40px] bg-gradient-to-br from-[#E8F5FF] via-[#FBFFFA] via-30% to-[#D3ECFF] shadow-md p-6 md:p-10 flex flex-col ">
+
+      <!-- Floating quote symbol -->
+      <div class="absolute -top-8 left-4 text-6xl text-[#9beef1] select-none">
+        <img src="assets/Shape.svg" alt="Quote Symbol">
+      </div>
+
+      <!-- Logo top-right -->
+      <div
+        class="absolute top-[-40px] right-4 md:w-[190px] md:h-[190px] w-[90px] h-[90px] bg-white shadow-md flex items-center justify-center">
+        <img src="assets/kpmg.png" alt="KPMG Logo" class="h-[30px] object-contain" />
+      </div>
+
+      <!-- Testimonial Text -->
+      <div class="flex-1">
+        <p class="text-[#919CA2] mb-6 mt-[40px] md:mt-0 pr-0  md:pr-[100px]  lg:pr-[400px] ">
+          Using adboom is fantastic. Build momentum by engaging your followers, building relationships,
+          and engaging with your target audience on all the social media channels.
+        </p>
+        <div>
+          <p class="font-semibold text-[#1A2129]">Jean Woodruff</p>
+          <p class="text-sm text-[#919CA2]">Lorem Ipsum.co</p>
+        </div>
+      </div>
+
+      <!-- Arrows at bottom center -->
+      <div class="flex justify-center gap-4 mt-8">
+        <button class="hover:text-[#1783F7] transition">
+          <img src="assets/arrowL.svg" alt="Previous">
+        </button>
+        <button class="hover:text-[#1783F7] transition">
+          <img src="assets/arrowR.svg" alt="Next">
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <div id="footer"></div>
+  <script>
+    // Load footer dynamically
+    fetch("footer.html")
+      .then(res => res.text())
+      .then(data => {
+        const footerContainer = document.getElementById("footer");
+        footerContainer.innerHTML = data;
+
+        // After footer is added, initialize footer animations
+        initFooterAnimations();
+      })
+      .catch(err => console.error("Error loading footer:", err));
+
+    function initFooterAnimations() {
+      const footerObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+            setTimeout(() => {
+              entry.target.classList.remove('opacity-0', 'translate-y-10');
+              entry.target.classList.add('opacity-100', 'translate-y-0');
+            }, delay);
+          }
+        });
+      }, { threshold: 0.2 });
+
+      const footerElements = document.querySelectorAll('#footer [data-delay]');
+      footerElements.forEach(el => footerObserver.observe(el));
+      // Zoom-in animation for social icons
+      const socialIcons = document.querySelectorAll('#footer img'); // target your social icons
+      socialIcons.forEach(icon => {
+        icon.classList.add('scale-0', 'transition-transform', 'duration-700', 'ease-out');
+      });
+
+      const iconObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('scale-0');
+            entry.target.classList.add('scale-100');
+          }
+        });
+      }, { threshold: 0.2 });
+
+      socialIcons.forEach(icon => iconObserver.observe(icon));
+    }
+
+  </script>
+
+  <!-- Tailwind overrides -->
+  <style>
+    .opacity-100 {
+      opacity: 1;
+    }
+
+    .translate-y-0 {
+      transform: translateY(0);
+    }
+
+    .scale-0 {
+      transform: scale(0);
+    }
+
+    .scale-100 {
+      transform: scale(1);
+    }
+  </style>
+
+
+</body>
+
+</html>

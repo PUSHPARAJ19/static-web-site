@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Graph</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="/global.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class'
+    }
+  </script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      fetch("/navbar.html")
+        .then((res) => res.text())
+        .then((data) => {
+          document.getElementById("navbar").innerHTML = data;
+          lucide.createIcons(); // Initialize icons after insertion
+          const currentPath = window.location.pathname;
+
+          const toggle = document.getElementById('dark-mode-toggle');
+          if (toggle) {
+            // Use change event on the checkbox
+            toggle.addEventListener('change', () => {
+              if (toggle.checked) {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+              } else {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+              }
+              updateThemeImages();
+            });
+
+            // Set initial checkbox state based on localStorage
+            if (localStorage.getItem('theme') === 'dark') {
+              toggle.checked = true;
+              document.documentElement.classList.add('dark');
+              updateThemeImages(); // <-- ADD THIS LINE
+            } else {
+              updateThemeImages(); // also handle light mode on first load
+            }
+          }
+          // updateArrowImages();
+          function updateThemeImages() {
+            const isDark = document.documentElement.classList.contains("dark");
+
+            document.querySelectorAll(".theme-image").forEach(img => {
+              const newSrc = isDark ? img.dataset.dark : img.dataset.light;
+              img.src = newSrc;
+            });
+          }
+
+
+          // Highlight desktop links
+          document.querySelectorAll("#navbar nav a").forEach((link) => {
+            const linkPath = new URL(link.href).pathname;
+            if (currentPath === linkPath) {
+              link.classList.add("font-bold");
+              link.classList.remove("text-[#7E7E7E]");
+              link.classList.add("text-[#687DA9] dark:text-white dark:text-white dark:text-white dark:text-white  dark:text-white");
+            }
+          });
+
+          // Highlight mobile links
+          document.querySelectorAll("#mobile-menu nav a").forEach((link) => {
+            const linkPath = new URL(link.href).pathname;
+            if (currentPath === linkPath) {
+              link.classList.add("font-bold");
+              link.classList.remove("text-[#7E7E7E]");
+              link.classList.add("text-[#687DA9] dark:text-white dark:text-white dark:text-white dark:text-white  dark:text-white");
+            }
+          });
+
+
+          // ✅ MOVE THIS LOGIC HERE so it runs after navbar is injected
+          const mobileMenuButton = document.getElementById("mobile-menu-button");
+          const closeMenuButton = document.getElementById("close-menu-button");
+          const mobileMenu = document.getElementById("mobile-menu");
+
+          if (!mobileMenuButton || !mobileMenu) {
+            console.error("Mobile menu button or menu is missing.");
+            return;
+          }
+
+          mobileMenuButton.addEventListener("click", function () {
+            console.log("Mobile menu button clicked");
+            mobileMenu.classList.toggle("hidden");
+            mobileMenu.classList.toggle("flex");
+            document.body.classList.toggle("overflow-hidden");
+          });
+
+          closeMenuButton.addEventListener("click", function () {
+            mobileMenu.classList.add("hidden");
+            mobileMenu.classList.remove("flex");
+            document.body.classList.remove("overflow-hidden");
+          });
+
+          const mobileDropdownToggles = document.querySelectorAll(
+            ".mobile-dropdown-toggle"
+          );
+
+          mobileDropdownToggles.forEach((toggle) => {
+            toggle.addEventListener("click", function () {
+              const content = this.nextElementSibling;
+              const icon = this.querySelector('[data-lucide="chevron-down"]');
+
+              content.classList.toggle("hidden");
+              icon.style.transform = content.classList.contains("hidden")
+                ? "rotate(0deg)"
+                : "rotate(180deg)";
+            });
+          });
+        });
+    });
+  </script>
+
+
+  <style>
+    .testimonial-slide {
+      transition: opacity 0.5s ease-in-out;
+    }
+
+    .testimonial-slide:not(.active) {
+      display: none;
+      opacity: 0;
+    }
+
+    .testimonial-slide.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* Make images square on mobile */
+    @media (max-width: 768px) {
+      .square-on-mobile {
+        position: relative;
+        width: 100%;
+        padding-bottom: 100%;
+        /* Creates a square */
+        overflow: hidden;
+      }
+
+      .square-on-mobile img {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+  </style>
+</head>
+
+<body class="dark:bg-[#000000]">
+
+  <div id="navbar"></div>
+
+  <!-- Overview Section -->
+  <section
+    class="flex flex-row justify-evenly w-full h-[900px] mt-[50px] md:mt-0 dark:bg-black flex-col md:flex-row transition-all duration-500 ease-in">
+    <div class="flex flex-col justify-center items-start w-full md:w-1/2 pl-5 md:pl-12 pr-2 md:pr-16">
+      <div class="h-[40px] w-[245px] object-contain">
+        <img src="assets/mathops/mathops-logo.png" data-light="assets/mathops/mathops-logo.png"
+          data-dark="assets/updated/MathopsLogoDark.svg" alt="logo" class="h-full w-full object-contain theme-image">
+      </div>
+      <p class="text-[#1783F7] dark:text-white font-bold text-[40px] leading-[1.2] pt-5 pb-5">AI-Powered IT Operations
+        Made
+        Smarter</p>
+      <p class="text-[#585858] dark:text-white">MathOps is a next-gen analytics and monitoring platform built to
+        optimize IT
+        operations
+        with real-time visibility, intelligent automation, and predictive insights. Whether you're managing a
+        small team
+        or a large infrastructure, MathOps equips you with the tools to stay ahead of incidents, reduce
+        downtime, and
+        improve performance.</p>
+      <button class="mt-6  w-[240px] text-white dark:text-black font-semibold py-3 px-8 rounded-full flex items-center 
+                bg-[linear-gradient(141deg,rgba(139,139,139,1)_0%,rgba(23,131,247,1)_100%)]
+                hover:bg-[linear-gradient(141deg,#787878_0%,#0653A7_100%)] 
+                dark:bg-none dark:bg-white  
+                dark:bg-gradient-to-r dark:from-white dark:to-gray-100
+         dark:text-black dark:hover:from-gray-200 dark:hover:to-gray-400">
+        Talk to Our Experts
+        <img src="assets/getInArrow.svg" data-light="assets/getInArrow.svg" data-dark="assets/updated/crossArrow.svg"
+          alt="Arrow" class="ml-2  h-3 theme-image">
+      </button>
+    </div>
+    <div class="mt-[50px] md:mt-0">
+      <img src="assets/mathops/mathops-banner.png" alt="optiSaas" class="block">
+    </div>
+  </section>
+
+  <!-- Section 2 -->
+  <section
+    class="flex flex-col justify-center items-center pt-[190px] md:pt-20 pb-8 dark:bg-[#181818] transition-all duration-500 ease-in">
+    <p class="text-[#1783F7] dark:text-white font-semibold text-2xl md:text-3xl pb-7">What is Mathops?</p>
+    <p class="text-[#687DA9] dark:text-white font-normal text-[43px] leading-[1.2] text-center px-12 md:px-0 pb-5">
+      Transform Your IT
+      Ecosystem <br> with AI-Driven Intelligence</p>
+    <p
+      class="text-[#585858] dark:text-white text-base font-normal leading-[1.5] text-center md:w-[768px] md:h-[72px] px-2 md:px-0">
+      MathOps is an advanced AI-powered IT operations (AIOps) platform that simplifies complex infrastructures
+      through
+      intelligent automation, live system tracking, and actionable insights. It helps organizations move from
+      reactive
+      incident management to a proactive, data-led operations model.
+    </p>
+  </section>
+
+  <!-- Who Uses MathOps -->
+  <section
+    class="flex flex-col justify-center items-center pt-10 pb-8 dark:bg-[#000000] transition-all duration-500 ease-in">
+    <p class="text-[#1783F7] dark:text-white font-semibold text-base pb-7">Who Uses Mathops?</p>
+    <div class="text-[#687DA9] dark:text-white font-normal text-4xl leading-[1.2] text-center px-5 md:px-0">
+      A Tool Built for Every Role in the IT Chain
+    </div>
+  </section>
+
+  <!-- Section 3: Roles -->
+  <section
+    class="grid grid-cols-[repeat(auto-fit,_minmax(280px,_1fr))] gap-10 p-10 justify-items-center items-start dark:bg-[#000000] transition-all duration-500 ease-in">
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">IT Managers</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Track KPIs, system health, and resource utilization to ensure consistent performance and cost control.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">IT Admin</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Get a bird’s-eye view of infrastructure with real-time alerts and root cause visibility for rapid
+        resolution.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Response Team</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Respond to critical events with real-time notifications and automated ticketing through multiple
+        channels.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Data Analysts</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Gain meaningful trends and insights for smarter capacity planning and long-term performance tuning.
+      </p>
+    </div>
+  </section>
+
+  <div class="flex justify-center dark:bg-[#000000] transition-all duration-500 ease-in">
+    <img src="assets/mathops/mathops-image.png" alt="image">
+  </div>
+
+  <!-- Section Between: Key Features -->
+  <section
+    class="flex flex-col justify-center items-start pt-[7.5rem] pl-10  bg-[#F6FAFF] dark:bg-[#181818] transition-all duration-500 ease-in md:pl-20">
+    <p class="text-[#2FC1FF] dark:text-white font-semibold text-base pb-7">Key Features</p>
+    <p class="text-[#687DA9] dark:text-white font-normal text-[43px] leading-[1.2] pb-5 pr-5 md:pr-0">
+      Smart Tools for Proactive, Predictive, and Reliable <br> IT Operations.
+    </p>
+    <p class="text-[#667085] dark:text-white text-base font-normal leading-[1.5] md:w-[768px] md:h-[72px] pr-2 md:pr-0">
+      MathOps combines AI-driven monitoring, predictive analytics, and intelligent automation to help IT teams
+      detect issues
+      early, optimize performance, and ensure system reliability—before problems arise.
+    </p>
+  </section>
+
+  <!-- Section Between 2 -->
+  <section
+    class="grid grid-cols-[repeat(auto-fit,_minmax(400px,_1fr))] gap-10 p-10 pl-10 md:pl-20 justify-items-center items-start dark:bg-[#181818] transition-all duration-500 ease-in">
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Real-Time Monitoring</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Keep track of application and infrastructure performance through dynamic dashboards that display live
+        metrics,
+        thresholds, and alerts enabling instant diagnosis.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Predictive Analytics</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Use machine learning models to anticipate system failures, abnormal spikes, and performance degradation
+        giving
+        your team time to act before downtime happens.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Dashboards</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Tailor dashboard views by team, function, or data type. Highlight what's most important for your
+        stakeholders,
+        with drag-and-drop widgets and filters.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Incident Management</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Automate alerting and ticket creation through built-in integrations with email, SMS, WhatsApp, and
+        common ITSM
+        tools ensuring no issue goes unnoticed.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">360-Degree Entity View</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Gain complete visibility into all components from server health and network performance to app
+        responsiveness in
+        a unified, central interface.
+      </p>
+    </div>
+  </section>
+
+
+  <!-- Why Choose MathOps -->
+  <section
+    class="flex flex-col justify-center items-center pt-20 pb-8 dark:bg-[#000000]  transition-all duration-500 ease-in">
+    <p class="text-[#1783F7] dark:text-white font-semibold text-base pb-7">Why Choose Mathops?</p>
+    <p class="text-[#687DA9] dark:text-white font-normal text-[43px] leading-[1.2] text-center pb-5">
+      Smarter Operations. Stronger <br> Systems.
+    </p>
+  </section>
+
+  <!-- Section Between 2: Additional Features -->
+  <section
+    class="grid grid-cols-[repeat(auto-fit,_minmax(400px,_1fr))] gap-10 p-10 justify-items-center items-start dark:bg-[#000000] transition-all duration-500 ease-in">
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">IT Management</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Shift from reactive firefighting to intelligent foresight with predictive alerting and continuous
+        optimization.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Seamless Integrations</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Plug into your existing ecosystem with support for ITSM, cloud tools, messaging platforms, and
+        third-party APIs.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">AI-Powered Intelligence</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Use AI and machine learning to uncover hidden patterns and make informed decisions faster.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Adaptability</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Whether you're in finance, healthcare, e-commerce, or logistics, MathOps flexes to fit your unique
+        operational needs.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Unified Collaboration</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Enable better cross-team coordination with shared dashboards, unified alerts, and collaborative
+        workflows.
+      </p>
+    </div>
+    <div class="flex flex-col justify-center items-start">
+      <p class="text-[#687DA9] dark:text-white font-semibold text-2xl pb-5">Full-Stack Visibility</p>
+      <p class="text-[#667085] dark:text-white font-normal text-base leading-[25.89px] pb-5">
+        Ensure uptime, detect issues early, and manage all IT assets in one place — from apps to infrastructure.
+      </p>
+    </div>
+  </section>
+
+  <!-- Additional Images -->
+  <div class="flex justify-center pt-10 dark:bg-[#000000] transition-all duration-500 ease-in">
+    <img src="assets/mathops/mathops-image-2.png" alt="image">
+  </div>
+
+  <!-- Review/Testimonial Section (hidden by default) -->
+  <section class="flex justify-center py-12 px-4 bg-white pt-[150px] md:px-[130px] hidden">
+    <div
+      class="relative flex flex-col p-6 md:p-10 rounded-tl-[40px] bg-gradient-to-br from-[#E8F5FF] via-[#FBFFFA] to-[#D3ECFF] shadow-md">
+      <!-- Floating quote symbol -->
+      <div class="absolute -top-8 left-4 text-6xl text-[#9beef1] select-none">
+        <img src="assets/Shape.svg" alt="Quote Symbol">
+      </div>
+
+      <!-- Logo top-right -->
+      <div
+        class="absolute top-[-40px] right-4 w-[90px] h-[90px] md:w-[190px] md:h-[190px] bg-white shadow-md flex items-center justify-center">
+        <img src="assets/kpmg.png" alt="KPMG Logo" class="h-[30px] object-contain">
+      </div>
+
+      <!-- Testimonial Text -->
+      <div class="flex-1 mt-[40px] md:mt-0">
+        <p class="text-[#919CA2] mb-6 pr-0 md:pr-[100px] lg:pr-[400px]">
+          Using adboom is fantastic. Build momentum by engaging your followers, building relationships,
+          and engaging with your target audience on all the social media channels.
+        </p>
+        <div>
+          <p class="font-semibold text-[#1A2129]">Jean Woodruff</p>
+          <p class="text-sm text-[#919CA2]">Lorem Ipsum.co</p>
+        </div>
+      </div>
+
+      <!-- Arrows at bottom center -->
+      <div class="flex justify-center gap-4 mt-8">
+        <button class="hover:text-[#1783F7] dark:text-white transition">
+          <img src="assets/arrowL.svg" alt="Previous">
+        </button>
+        <button class="hover:text-[#1783F7] dark:text-white transition">
+          <img src="assets/arrowR.svg" alt="Next">
+        </button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Footer -->
+  <div id="footer"></div>
+  <script>
+    // Load footer dynamically
+    fetch("footer.html")
+      .then(res => res.text())
+      .then(data => {
+        const footerContainer = document.getElementById("footer");
+        footerContainer.innerHTML = data;
+
+        // After footer is added, initialize footer animations
+        initFooterAnimations();
+      })
+      .catch(err => console.error("Error loading footer:", err));
+
+    function initFooterAnimations() {
+      const footerObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+            setTimeout(() => {
+              entry.target.classList.remove('opacity-0', 'translate-y-10');
+              entry.target.classList.add('opacity-100', 'translate-y-0');
+            }, delay);
+          }
+        });
+      }, { threshold: 0.2 });
+
+      const footerElements = document.querySelectorAll('#footer [data-delay]');
+      footerElements.forEach(el => footerObserver.observe(el));
+      // Zoom-in animation for social icons
+      const socialIcons = document.querySelectorAll('#footer img'); // target your social icons
+      socialIcons.forEach(icon => {
+        icon.classList.add('scale-0', 'transition-transform', 'duration-700', 'ease-out');
+      });
+
+      const iconObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.remove('scale-0');
+            entry.target.classList.add('scale-100');
+          }
+        });
+      }, { threshold: 0.2 });
+
+      socialIcons.forEach(icon => iconObserver.observe(icon));
+    }
+
+  </script>
+
+  <!-- Tailwind overrides -->
+  <style>
+    .opacity-100 {
+      opacity: 1;
+    }
+
+    .translate-y-0 {
+      transform: translateY(0);
+    }
+
+    .scale-0 {
+      transform: scale(0);
+    }
+
+    .scale-100 {
+      transform: scale(1);
+    }
+  </style>
+</body>
+
+</html>

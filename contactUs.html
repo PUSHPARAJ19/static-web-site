@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="global.css" />
+    <!-- <link rel="stylesheet" href="styleguide.css" /> -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        /** @type {import('tailwindcss').Config} */
+        tailwind.config = {
+            darkMode: 'class',
+        };
+    </script>
+
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Default view: Bangalore
+            const map = L.map("map").setView([12.9550333, 77.7128925], 10);
+
+            // Light mode tiles
+            const lightTiles = L.tileLayer(
+                "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+                { attribution: '&copy; OpenStreetMap contributors' }
+            );
+
+            // Dark mode tiles (Carto Dark Matter)
+            const darkTiles = L.tileLayer(
+                "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+                { attribution: '&copy; CARTO' }
+            );
+
+            // Add initial tiles
+            const isDark = document.documentElement.classList.contains("dark");
+            (isDark ? darkTiles : lightTiles).addTo(map);
+
+
+            const locations = [
+                { name: "Coimbatore", coords: [11.0005776, 76.9588358], address: "Coimbatore, Tamil Nadu, India" },
+                { name: "Bangalore", coords: [12.9550333, 77.7128925], address: "Bangalore, Karnataka, India" },
+                { name: "Hyderabad", coords: [17.385, 78.4867], address: "Hyderabad, Telangana, India" },
+                { name: "Bhubaneswar", coords: [20.2961, 85.8245], address: "Bhubaneswar, Odisha, India" },
+                { name: "Kuala Lumpur", coords: [3.139, 101.6869], address: "Kuala Lumpur, Malaysia" },
+                { name: "Cincinnati", coords: [39.1031, -84.512], address: "Cincinnati, Ohio, USA" },
+                { name: "Singapore", coords: [1.3521, 103.8198], address: "Singapore" },
+            ];
+
+            locations.forEach((location) => {
+                const marker = L.marker(location.coords).addTo(map);
+                marker.bindPopup(`<b>${location.name}</b><br>${location.address}`);
+            });
+
+            // Hover logic
+            document.querySelectorAll("[data-location]").forEach((el) => {
+                el.addEventListener("mouseenter", () => {
+                    const name = el.getAttribute("data-location");
+                    const loc = locations.find((l) => l.name === name);
+                    if (loc) {
+                        map.setView(loc.coords, 10);
+                    }
+                });
+            });
+
+            window.addEventListener("resize", function () {
+                map.invalidateSize();
+            });
+        });
+    </script>
+    <script>
+        emailjs.init("qiHx1-IR1OVRtl3Bt");
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const contactForm = document.getElementById("contactForm");
+            const statusDiv = document.getElementById("statusMessage");
+
+            function showStatusMessage(status, message) {
+                if (status === "success") {
+                    statusDiv.className =
+                        "mb-4 p-4 bg-green-100 text-green-800 rounded-md";
+                } else if (status === "error") {
+                    statusDiv.className =
+                        "mb-4 p-4 bg-red-100 text-red-800 rounded-md";
+                }
+
+                statusDiv.textContent = message;
+                statusDiv.classList.remove("hidden");
+
+                statusDiv.scrollIntoView({ behavior: "smooth", block: "center" });
+                setTimeout(function () {
+                    statusDiv.classList.add("hidden");
+                }, 5000);
+            }
+
+            contactForm.addEventListener("submit", function (event) {
+                event.preventDefault();
+                const name = document.getElementById("name").value;
+                const email = document.getElementById("email").value;
+                const message = document.getElementById("message").value;
+                const mobile = document.getElementById("mobile").value;
+
+                if (!name || !email || !message || !mobile) {
+                    showStatusMessage(
+                        "error",
+                        "Please fill in all required fields and accept the terms."
+                    );
+                    return;
+                }
+
+                // Show loading state
+                const submitBtn = document.getElementById("submitBtn");
+                const originalBtnText = submitBtn.textContent;
+                submitBtn.textContent = "Sending...";
+                submitBtn.disabled = true;
+
+                // Prepare EmailJS template parameters
+                const templateParams = {
+                    from_name: name,
+                    reply_to: email,
+                    from_email: email,
+                    mobile_number: mobile,
+                    message: message,
+                };
+
+                // Send email using EmailJS
+                emailjs
+                    .send("service_wrnd508", "template_zwfzmhh", templateParams) // Replace with your actual IDs
+                    .then(
+                        function (response) {
+                            // Success
+                            console.log("SUCCESS!", response.status, response.text);
+                            showStatusMessage(
+                                "success",
+                                "Your message has been sent successfully! We will get back to you soon."
+                            );
+                            contactForm.reset();
+                        },
+                        function (error) {
+                            // Error
+                            console.log("FAILED...", error);
+                            showStatusMessage(
+                                "error",
+                                "Failed to send your message. Please try again later."
+                            );
+                        }
+                    )
+                    .finally(function () {
+                        // Reset button state
+                        submitBtn.textContent = originalBtnText;
+                        submitBtn.disabled = false;
+                    });
+            });
+
+            // Handle status messages from redirects (kept for backward compatibility)
+            const urlParams = new URLSearchParams(window.location.search);
+            const status = urlParams.get("status");
+            const message = urlParams.get("message");
+
+            if (status && message) {
+                showStatusMessage(status, message);
+
+                // Clear the URL parameters to avoid showing the message on page refresh
+                if (window.history && window.history.replaceState) {
+                    window.history.replaceState(
+                        {},
+                        document.title,
+                        window.location.pathname
+                    );
+                }
+            }
+        });
+    </script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            fetch("/navbar.html")
+                .then((res) => res.text())
+                .then((data) => {
+                    document.getElementById("navbar").innerHTML = data;
+                    lucide.createIcons(); // Initialize icons after insertion
+                    const currentPath = window.location.pathname;
+
+                    const toggle = document.getElementById('dark-mode-toggle');
+                    if (toggle) {
+                        // Use change event on the checkbox
+                        toggle.addEventListener('change', () => {
+                            if (toggle.checked) {
+                                document.documentElement.classList.add('dark');
+                                localStorage.setItem('theme', 'dark');
+                            } else {
+                                document.documentElement.classList.remove('dark');
+                                localStorage.setItem('theme', 'light');
+                            }
+                            updateThemeImages();
+                        });
+
+                        // Set initial checkbox state based on localStorage
+                        if (localStorage.getItem('theme') === 'dark') {
+                            toggle.checked = true;
+                            document.documentElement.classList.add('dark');
+                            updateThemeImages(); // <-- ADD THIS LINE
+                        } else {
+                            updateThemeImages(); // also handle light mode on first load
+                        }
+                    }
+                    // updateArrowImages();
+                    function updateThemeImages() {
+                        const isDark = document.documentElement.classList.contains("dark");
+
+                        document.querySelectorAll(".theme-image").forEach(img => {
+                            const newSrc = isDark ? img.dataset.dark : img.dataset.light;
+                            img.src = newSrc;
+                        });
+
+
+                        if (window.map && window.lightTiles && window.darkTiles) {
+                            if (isDark) {
+                                map.removeLayer(lightTiles);
+                                map.addLayer(darkTiles);
+                            } else {
+                                map.removeLayer(darkTiles);
+                                map.addLayer(lightTiles);
+                            }
+                        }
+                    }
+
+
+                    // Highlight desktop links
+                    document.querySelectorAll("#navbar nav a").forEach((link) => {
+                        const linkPath = new URL(link.href).pathname;
+                        if (currentPath === linkPath) {
+                            link.classList.add("font-bold");
+                            link.classList.remove("text-[#7E7E7E]");
+                            link.classList.add("text-[#687DA9]");
+                        }
+                    });
+
+                    // Highlight mobile links
+                    document.querySelectorAll("#mobile-menu nav a").forEach((link) => {
+                        const linkPath = new URL(link.href).pathname;
+                        if (currentPath === linkPath) {
+                            link.classList.add("font-bold");
+                            link.classList.remove("text-[#7E7E7E]");
+                            link.classList.add("text-[#687DA9]");
+                        }
+                    });
+
+
+                    // ✅ MOVE THIS LOGIC HERE so it runs after navbar is injected
+                    const mobileMenuButton = document.getElementById("mobile-menu-button");
+                    const closeMenuButton = document.getElementById("close-menu-button");
+                    const mobileMenu = document.getElementById("mobile-menu");
+
+                    if (!mobileMenuButton || !mobileMenu) {
+                        console.error("Mobile menu button or menu is missing.");
+                        return;
+                    }
+
+                    mobileMenuButton.addEventListener("click", function () {
+                        console.log("Mobile menu button clicked");
+                        mobileMenu.classList.toggle("hidden");
+                        mobileMenu.classList.toggle("flex");
+                        document.body.classList.toggle("overflow-hidden");
+                    });
+
+                    closeMenuButton.addEventListener("click", function () {
+                        mobileMenu.classList.add("hidden");
+                        mobileMenu.classList.remove("flex");
+                        document.body.classList.remove("overflow-hidden");
+                    });
+
+                    const mobileDropdownToggles = document.querySelectorAll(
+                        ".mobile-dropdown-toggle"
+                    );
+
+                    mobileDropdownToggles.forEach((toggle) => {
+                        toggle.addEventListener("click", function () {
+                            const content = this.nextElementSibling;
+                            const icon = this.querySelector('[data-lucide="chevron-down"]');
+
+                            content.classList.toggle("hidden");
+                            icon.style.transform = content.classList.contains("hidden")
+                                ? "rotate(0deg)"
+                                : "rotate(180deg)";
+                        });
+                    });
+                });
+        });
+    </script>
+    <style>
+        #map {
+            position: relative;
+            /* default is fine */
+            z-index: 0;
+            /* ensure map is below navbar */
+        }
+    </style>
+</head>
+
+<body class="dark:bg-black">
+
+    <div id="navbar" class="fixed top-0 left-0 w-full z-50">
+
+    </div>
+
+    <!-- Hero Banner-->
+    <div class="w-full">
+        <div class="relative h-[180px] md:h-[280px] w-full">
+            <img src="assets/contactUs/contactus-banner.png" alt="Hero Background"
+                class="absolute inset-0 w-full h-full object-cover" />
+
+            <div class="absolute inset-0 bg-black bg-opacity-10"></div>
+
+            <div class="relative z-10 flex justify-center items-center h-full">
+                <h1 class="text-white text-3xl md:text-5xl font-semibold text-center">Contact Us</h1>
+            </div>
+        </div>
+    </div>
+
+    <div class="min-h-screen flex items-center justify-center  
+     bg-[linear-gradient(135deg,rgba(232,245,255,1)_0%,rgba(251,255,250,1)_30%,rgba(232,241,239,1)_55%,rgba(211,236,255,1)_100%)]
+         dark:bg-none dark:bg-[#181818]
+            py-16">
+        <div class="container mx-auto flex flex-col lg:flex-row gap-10 px-6 lg:px-[200px]">
+            <!-- Left Column: Text Content -->
+            <div class="lg:w-1/2">
+                <h2 class="text-4xl font-bold text-[#687DA9] dark:text-white mb-4">Get in Touch</h2>
+                <p class="text-[#667085] dark:text-white mb-6">
+                    At Mindgraph, we’re dedicated to providing innovative solutions to meet your unique
+                    challenges. Whether you have questions, need support, or want to explore how our services
+                    can benefit you, we’re here to help.
+                    <br>
+                    <br>
+                    <a href="mailto:info@mind-graph.com"
+                        class="text-[#687DA9] font-extrabold dark:text-white hover:underline dark:opacity-70">info@mind-graph.com</a>
+                </p>
+                <div class="flex flex-col md:flex-row gap-6 mt-[60px] hidden md:flex">
+                    <!-- Contact Support -->
+                    <div class="flex-1">
+                        <h3 class="text-xl font-semibold text-[#687DA9] dark:text-white mb-2">Contact Support</h3>
+                        <p class="text-[#667085] dark:text-white dark:opacity-70">
+                            At Mindgraph, your satisfaction is our top priority. Our dedicated support team
+                            is ready to assist you promptly with any technical issues, billing inquiries, or
+                            service needs.
+                        </p>
+                    </div>
+                    <!-- Feedback & Suggestions -->
+                    <div class="flex-1">
+                        <h3 class="text-xl font-semibold text-[#687DA9] dark:text-white mb-2">Feedback & Suggestions
+                        </h3>
+                        <p class="text-[#667085] dark:text-white dark:opacity-70">
+                            We value your feedback and suggestions to help us improve. Share your ideas for
+                            enhancing our services or new features you’d like to see to create better experiences
+                            for all our clients.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Form -->
+            <div class="lg:w-1/2">
+                <div id="statusMessage" class="hidden"></div>
+
+                <form id="contactForm" class="md:bg-white md:p-8 rounded-lg md:shadow-lg ">
+                    <div class="mb-4">
+                        <input type="text" placeholder="Name" id="name" name="name"
+                            class="w-full p-3 border border-[#D0D5DD] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+                    <!-- Email Input with Icon -->
+                    <div class="mb-4 relative">
+                        <img src="assets/mail.svg"
+                            class="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                        <input type="email" placeholder="Your email" id="email" name="email"
+                            class="w-full pl-10 p-3 border border-[#D0D5DD] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+
+                    <!-- Mobile Input with Country Code Dropdown -->
+                    <div class="mb-4 relative">
+                        <div class="absolute left-3 top-1/2 transform -translate-y-1/2 flex items-center gap-1">
+                            <select class="bg-transparent text-[#101828] text-sm outline-none pr-1">
+                                <option value="IN" class="text-[#101828]">IN</option>
+                            </select>
+                        </div>
+                        <input type="tel" placeholder="+91 9876543210" id="mobile" name="mobile"
+                            class="w-full pl-20 p-3 border border-[#D0D5DD] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    </div>
+
+                    <div class="mb-4">
+                        <textarea placeholder="How can we help you?" rows="4" id="message" name="message"
+                            class="w-full p-3 border border-[#D0D5DD] rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                    </div>
+                    <button type="submit" id="submitBtn"
+                        class=" w-full text-center text-white font-semibold py-3 px-8 
+                        rounded-full flex justify-center items-center [background:linear-gradient(141deg,rgba(139,139,139,1)_0%,rgba(23,131,247,1)_100%)]">
+                        Submit
+                    </button>
+                    <p class="text-[#8F94A1] md:text-lg mt-4 text-center">
+                        By contacting us, you agree to our
+                        <a href="terms.html" class="text-[#202124] hover:underline font-bold">Terms and condition</a>
+                        and
+                        <a href="privacy.html" class="text-[#202124] hover:underline font-bold">Privacy Policy</a>
+                    </p>
+                </form>
+            </div>
+            <div class="flex flex-col md:flex-row gap-6 md:mt-[60px] black md:hidden">
+                <!-- Contact Support -->
+                <div class="flex-1">
+                    <h3 class="text-xl font-semibold text-[#687DA9] mb-2">Contact Support</h3>
+                    <p class="text-[#667085]">
+                        At Mindgraph, your satisfaction is our top priority. Our dedicated support team
+                        is ready to assist you promptly with any technical issues, billing inquiries, or
+                        service needs.
+                    </p>
+                </div>
+                <!-- Feedback & Suggestions -->
+                <div class="flex-1">
+                    <h3 class="text-xl font-semibold text-[#687DA9] mb-2">Feedback & Suggestions</h3>
+                    <p class="text-[#667085]">
+                        We value your feedback and suggestions to help us improve. Share your ideas for
+                        enhancing our services or new features you’d like to see to create better experiences
+                        for all our clients.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="w-full flex justify-center px-4 sm:px-6 md:px-8 lg:px-16 py-12 dark:bg-black">
+        <div class="w-full max-w-6xl">
+            <div class="flex flex-col lg:flex-row">
+                <!-- Left Part: Map Section -->
+                <div class="lg:w-3/5 md:p-8 order-2 md:order-1 mt-[50px] md:mt-0">
+                    <div id="map" class=" h-[320px] lg:h-[320px] xl:h-[350px] w-full rounded-2xl ">
+                    </div>
+                </div>
+                <!-- Right Part: Locations List -->
+                <div class="lg:w-2/5 md:p-4 pl-[10px] md:pl-0  md:p-8 flex flex-col md:items-center order-1 md:order-2">
+                    <h3 class="text-lg font-semibold text-[#1783F7] mb-4">Our Locations</h3>
+                    <ul class="space-y-4 text-[#5F6368] dark:text-white md:pl-[60px] ">
+                        <li class="hover:text-[#202124]" data-location="Bangalore">Bangalore, India</li>
+                        <li class="hover:text-[#202124]" data-location="Hyderabad">Hyderabad, India</li>
+                        <li class="hover:text-[#202124]" data-location="Kuala Lumpur">Kuala Lumpur, Malaysia</li>
+                        <li class="hover:text-[#202124]" data-location="Cincinnati">Cincinnati, Ohio, USA</li>
+                        <li class="hover:text-[#202124]" data-location="Bhubaneswar">Bhubaneswar, India</li>
+                        <li class="hover:text-[#202124]" data-location="Coimbatore">Coimbatore, India</li>
+                        <li class="hover:text-[#202124]" data-location="Singapore">Singapore</li>
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Section -->
+    <section class="flex justify-center py-12 px-4 bg-white pt-[150px] md:px-[130px] hidden">
+        <div
+            class="relative rounded-tl-[40px] bg-gradient-to-br from-[#E8F5FF] via-[#FBFFFA] via-30% to-[#D3ECFF] shadow-md p-6 md:p-10 flex flex-col ">
+
+            <!-- Floating quote symbol -->
+            <div class="absolute -top-8 left-4 text-6xl text-[#9beef1] select-none">
+                <img src="assets/Shape.svg" alt="Quote Symbol">
+            </div>
+
+            <!-- Logo top-right -->
+            <div
+                class="absolute top-[-40px] right-4 md:w-[190px] md:h-[190px] w-[90px] h-[90px] bg-white shadow-md flex items-center justify-center">
+                <img src="assets/kpmg.png" alt="KPMG Logo" class="h-[30px] object-contain" />
+            </div>
+
+            <!-- Testimonial Text -->
+            <div class="flex-1">
+                <p class="text-[#919CA2] mb-6 mt-[40px] md:mt-0 pr-0  md:pr-[100px]  lg:pr-[400px] ">
+                    Using adboom is fantastic. Build momentum by engaging your followers, building relationships,
+                    and engaging with your target audience on all the social media channels.
+                </p>
+                <div>
+                    <p class="font-semibold text-[#1A2129]">Jean Woodruff</p>
+                    <p class="text-sm text-[#919CA2]">Lorem Ipsum.co</p>
+                </div>
+            </div>
+
+            <!-- Arrows at bottom center -->
+            <div class="flex justify-center gap-4 mt-8">
+                <button class="hover:text-[#1783F7] transition">
+                    <img src="assets/arrowL.svg" alt="Previous">
+                </button>
+                <button class="hover:text-[#1783F7] transition">
+                    <img src="assets/arrowR.svg" alt="Next">
+                </button>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- Footer -->
+    <div id="footer"></div>
+    <script>
+        // Load footer dynamically
+        fetch("footer.html")
+            .then(res => res.text())
+            .then(data => {
+                const footerContainer = document.getElementById("footer");
+                footerContainer.innerHTML = data;
+
+                // After footer is added, initialize footer animations
+                initFooterAnimations();
+            })
+            .catch(err => console.error("Error loading footer:", err));
+
+        function initFooterAnimations() {
+            const footerObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const delay = parseInt(entry.target.getAttribute('data-delay')) || 0;
+                        setTimeout(() => {
+                            entry.target.classList.remove('opacity-0', 'translate-y-10');
+                            entry.target.classList.add('opacity-100', 'translate-y-0');
+                        }, delay);
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            const footerElements = document.querySelectorAll('#footer [data-delay]');
+            footerElements.forEach(el => footerObserver.observe(el));
+            // Zoom-in animation for social icons
+            const socialIcons = document.querySelectorAll('#footer img'); // target your social icons
+            socialIcons.forEach(icon => {
+                icon.classList.add('scale-0', 'transition-transform', 'duration-700', 'ease-out');
+            });
+
+            const iconObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.remove('scale-0');
+                        entry.target.classList.add('scale-100');
+                    }
+                });
+            }, { threshold: 0.2 });
+
+            socialIcons.forEach(icon => iconObserver.observe(icon));
+        }
+
+    </script>
+
+    <!-- Tailwind overrides -->
+    <style>
+        .opacity-100 {
+            opacity: 1;
+        }
+
+        .translate-y-0 {
+            transform: translateY(0);
+        }
+
+        .scale-0 {
+            transform: scale(0);
+        }
+
+        .scale-100 {
+            transform: scale(1);
+        }
+    </style>
+</body>
+
+</html>
